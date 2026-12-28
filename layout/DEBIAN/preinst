@@ -1,0 +1,15 @@
+#!/bin/sh
+# v4 changed the preferences format. Set v3 preferences aside so v4 starts from defaults.
+
+if [ "$1" = "upgrade" ] || [ "$1" = "install" ]; then
+	if [ -n "$2" ] && dpkg --compare-versions "$2" lt "4.0.0"; then
+		for dir in /var/mobile/Library/Preferences /var/jb/var/mobile/Library/Preferences; do
+			plist="$dir/com.ginsu.androbar.plist"
+			if [ -f "$plist" ]; then
+				mv -f "$plist" "$plist.v3.bak" || true
+			fi
+		done
+	fi
+fi
+
+exit 0

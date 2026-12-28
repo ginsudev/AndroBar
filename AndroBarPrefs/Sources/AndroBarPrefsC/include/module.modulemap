@@ -1,0 +1,4 @@
+module AndroBarPrefsC {
+    umbrella "."
+    export *
+}
