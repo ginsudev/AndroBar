@@ -6,16 +6,16 @@
 import AndroBarC
 import UIKit
 
-/// Owns the bar's window, decides when it's visible, and tracks app history for the back button.
+/// Owns the bar's window and decides when it's visible.
 final class BarManager {
     static let shared = BarManager()
 
     /// Whether the user has hidden the bar from Control Center.
     private var isCollapsed = false
 
-    /// Whether the bar is on screen. False in blacklisted apps, or while the keyboard replaces it.
+    /// Whether the bar is on screen. False in blacklisted apps.
     var isActive: Bool {
-        window != nil && !isBlacklistedAppInFront && !isKeyboardVisible
+        window != nil && !isBlacklistedAppInFront
     }
 
     /// Whether an app should end above the bar, rather than fill the screen.
@@ -31,10 +31,6 @@ final class BarManager {
 
     private var window: BarWindow?
     private var isBlacklistedAppInFront = false
-    private var isKeyboardVisible = false
-
-    private var previousIdentifier: String?
-    private var currentIdentifier: String?
 
     private var behaviour: Settings.Behaviour {
         PreferenceManager.shared.settings.behaviour
@@ -53,34 +49,11 @@ extension BarManager {
         observe(UIScene.willConnectNotification) { [weak self] in
             self?.updateWindow()
         }
-
-        guard !behaviour.showOnKeyboard else { return }
-
-        observe(UIResponder.keyboardWillShowNotification) { [weak self] in
-            self?.isKeyboardVisible = true
-            self?.updateWindow()
-        }
-        observe(UIResponder.keyboardWillHideNotification) { [weak self] in
-            self?.isKeyboardVisible = false
-            self?.updateWindow()
-        }
     }
 
     /// - Parameter application: The app in front, or nil for the home screen, lock screen, etc.
     func frontApplicationDidChange(_ application: SBApplication?) {
-        // The hide notification can be missed if an app closes with its keyboard open.
-        isKeyboardVisible = false
-
-        if let identifier = application?.bundleIdentifier {
-            if identifier != currentIdentifier {
-                previousIdentifier = currentIdentifier
-                currentIdentifier = identifier
-            }
-            isBlacklistedAppInFront = behaviour.blacklistedApps.contains(identifier)
-        } else {
-            isBlacklistedAppInFront = false
-        }
-
+        isBlacklistedAppInFront = application?.bundleIdentifier.map(behaviour.blacklistedApps.contains) ?? false
         updateWindow()
     }
 
@@ -113,14 +86,5 @@ extension BarManager {
         (window.rootViewController as? BarViewController)?.isBarHidden = isCollapsed
         AppLayoutManager.shared.updateForegroundApps()
         WindowLayoutManager.shared.updateWindows()
-    }
-}
-
-// MARK: - History
-
-extension BarManager {
-    /// The app the back button should open: the previous app, or the last one used when on the home screen.
-    func backIdentifier(isInApplication: Bool) -> String? {
-        isInApplication ? previousIdentifier : currentIdentifier
     }
 }

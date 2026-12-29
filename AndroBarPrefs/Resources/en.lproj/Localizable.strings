@@ -41,11 +41,6 @@
 "RIGID" = "Rigid";
 "RIPPLE" = "Ripple effect";
 "RIPPLE_DESC" = "Adds a ripple effect to buttons when tapped.";
-"VISIBILITY" = "Visibility";
-"SHOW_ON_KEYBOARD" = "Show on keyboard";
-"SHOW_ON_KEYBOARD_DESC" = "Show AndroBar while the keyboard is open.";
-"SHOW_ON_LOCK_SCREEN" = "Show on LS/CC";
-"SHOW_ON_LOCK_SCREEN_DESC" = "Show AndroBar on the Lock Screen and in Control Centre.";
 "BLACKLIST" = "Blacklist";
 "BLACKLIST_DESC" = "AndroBar is hidden while these apps are open, and the stock gestures work as normal.";
 "ACTION" = "Action";

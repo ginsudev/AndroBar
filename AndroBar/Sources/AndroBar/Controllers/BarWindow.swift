@@ -29,9 +29,8 @@ final class BarWindow: SBFTouchPassThroughWindow {
     private func configure() {
         // Allow this window to show while the device is locked.
         _setSecure(true)
-        windowLevel = PreferenceManager.shared.settings.behaviour.showOnLockScreen
-            ? .statusBar + 9_999_999
-            : .statusBar
+        // Stay above the Lock Screen, Control Centre and keyboards.
+        windowLevel = .statusBar + 9_999_999
         rootViewController = BarViewController()
     }
 }

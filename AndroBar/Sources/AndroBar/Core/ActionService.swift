@@ -49,24 +49,59 @@ private extension ActionService {
         let topDisplay = springBoard?._accessibilityTopDisplay()
 
         guard !(topDisplay is SBPowerDownViewController),
-              !(topDisplay is CSCoverSheetViewController),
               SBCoverSheetPresentationManager.sharedInstance()?.hasBeenDismissedSinceKeybagLock() == true
         else { return }
 
-        guard let identifier = BarManager.shared.backIdentifier(isInApplication: isInApplication),
-              let application = SBApplicationController.sharedInstance()?.application(withBundleIdentifier: identifier),
-              application.processState?.isRunning == true,
-              let workspace = SBMainWorkspace.sharedInstance(),
-              let request = workspace.createRequest(
-                forApplicationActivation: SBDeviceApplicationSceneEntity(applicationForMainDisplay: application),
-                options: 0
-              )
-        else {
+        // These close with a Home press, even when an app is open underneath.
+        guard !isSystemScreenOpen else {
             home()
             return
         }
+        // There's nothing to go back to on the Home Screen.
+        guard let processIdentifier = springBoard?._accessibilityFrontMostApplication()?.processState?.pid else { return }
 
-        workspace.execute(request)
+        BackRequest.send(to: processIdentifier) { didUsePress in
+            if !didUsePress { home() }
+        }
+    }
+
+    /// Whether something of SpringBoard's is open on top of an app or the Home Screen.
+    var isSystemScreenOpen: Bool {
+        let iconController = sharedInstance(of: "SBIconController")
+        let iconManager = iconController?.androBarObject("iconManager")
+        return sharedInstance(of: "SBControlCenterController").isTrue("isPresented")
+            || sharedInstance(of: "SBCoverSheetPresentationManager").isTrue("isPresented")
+            || sharedInstance(of: "SBMainSwitcherControllerCoordinator").isTrue("isAnySwitcherVisible")
+            || iconController.isTrue("isAnySearchVisibleOrTransitioning")
+            || iconManager.isTrue("hasOpenFolder")
+            || iconManager.isTrue("isEditing")
+            || iconManager.isTrue("isOverlayTodayOrLibraryViewVisible")
+            || iconManager.isTrue("isMainDisplayLibraryViewVisible")
+    }
+
+    /// Not every version of iOS has all of these, and calling one that's missing would crash SpringBoard.
+    func sharedInstance(of className: String) -> NSObject? {
+        (NSClassFromString(className) as? NSObject.Type).flatMap { type in
+            let selector = Selector(("sharedInstance"))
+            return type.responds(to: selector) ? type.perform(selector)?.takeUnretainedValue() as? NSObject : nil
+        }
+    }
+}
+
+private extension NSObjectProtocol {
+    /// Calls a method that returns an object, if it exists.
+    func androBarObject(_ name: String) -> NSObject? {
+        let selector = Selector(name)
+        guard responds(to: selector) else { return nil }
+        return perform(selector)?.takeUnretainedValue() as? NSObject
+    }
+}
+
+private extension Optional where Wrapped == NSObject {
+    /// Reads a flag. False if it doesn't exist.
+    func isTrue(_ name: String) -> Bool {
+        guard let self, self.responds(to: Selector(name)) else { return false }
+        return self.value(forKey: name) as? Bool == true
     }
 }
 

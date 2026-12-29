@@ -17,7 +17,6 @@ struct BehaviourView: View {
                 gesturesSection
             }
             feedbackSection
-            visibilitySection
             blacklistSection
         }
         .navigationTitle(Copy.behaviour)
@@ -76,25 +75,6 @@ private extension BehaviourView {
             }
         } header: {
             Text(Copy.feedback)
-        }
-    }
-
-    var visibilitySection: some View {
-        Section {
-            Toggle(isOn: $preferenceStorage.showOnKeyboard) {
-                SubtitleText(
-                    title: Copy.showOnKeyboard,
-                    subtitle: Copy.showOnKeyboardDesc
-                )
-            }
-            Toggle(isOn: $preferenceStorage.showOnLockScreen) {
-                SubtitleText(
-                    title: Copy.showOnLockScreen,
-                    subtitle: Copy.showOnLockScreenDesc
-                )
-            }
-        } header: {
-            Text(Copy.visibility)
         }
     }
 

@@ -1,6 +1,6 @@
 //
 //  KeyboardLayoutManager.swift
-//  AndroBarKeyboard
+//  AndroBarApps
 //
 
 import notify

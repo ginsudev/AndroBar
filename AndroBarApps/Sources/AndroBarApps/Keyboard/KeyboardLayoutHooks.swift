@@ -1,6 +1,6 @@
 //
 //  KeyboardLayoutHooks.swift
-//  AndroBarKeyboard
+//  AndroBarApps
 //
 
 import CydiaSubstrate

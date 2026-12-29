@@ -24,8 +24,6 @@ extension Settings {
         let disableGestures: Bool
         let hapticStyle: HapticStyle
         let useRipple: Bool
-        let showOnKeyboard: Bool
-        let showOnLockScreen: Bool
         let blacklistedApps: Set<String>
     }
 

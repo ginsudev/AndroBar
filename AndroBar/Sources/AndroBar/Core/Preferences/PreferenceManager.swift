@@ -51,8 +51,6 @@ struct Settings {
             disableGestures: value("disableGestures", true),
             hapticStyle: HapticStyle(rawValue: value("hapticFeedback", 1)) ?? .none,
             useRipple: value("useRipple", true),
-            showOnKeyboard: value("showOnKB", true),
-            showOnLockScreen: value("showOnLSCC", true),
             blacklistedApps: Set(value("blacklistApps", [String]()))
         )
 

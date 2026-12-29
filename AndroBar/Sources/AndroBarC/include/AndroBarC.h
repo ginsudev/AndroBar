@@ -10,7 +10,7 @@ NS_ASSUME_NONNULL_BEGIN
 #pragma mark - Applications
 
 @interface SBApplicationProcessState : NSObject
-@property (nonatomic, readonly, getter=isRunning) BOOL running;
+@property (nonatomic, readonly) int pid;
 @end
 
 @interface SBApplication : NSObject
@@ -19,30 +19,10 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, readonly, getter=isClassic) BOOL classic;
 @end
 
-@interface SBApplicationController : NSObject
-+ (nullable instancetype)sharedInstance;
-- (nullable SBApplication *)applicationWithBundleIdentifier:(NSString *)identifier;
-@end
-
 @interface SpringBoard : UIApplication
 - (void)_simulateHomeButtonPressWithCompletion:(nullable void (^)(void))completion NS_SWIFT_DISABLE_ASYNC;
 - (nullable id)_accessibilityTopDisplay;
 - (nullable SBApplication *)_accessibilityFrontMostApplication;
-@end
-
-#pragma mark - Workspace
-
-@interface SBDeviceApplicationSceneEntity : NSObject
-- (instancetype)initWithApplicationForMainDisplay:(SBApplication *)application;
-@end
-
-@interface SBWorkspaceTransitionRequest : NSObject
-@end
-
-@interface SBMainWorkspace : NSObject
-+ (nullable instancetype)sharedInstance;
-- (nullable SBWorkspaceTransitionRequest *)createRequestForApplicationActivation:(SBDeviceApplicationSceneEntity *)entity options:(NSUInteger)options;
-- (BOOL)executeTransitionRequest:(SBWorkspaceTransitionRequest *)request;
 @end
 
 #pragma mark - App scenes
@@ -111,9 +91,6 @@ NS_ASSUME_NONNULL_BEGIN
 #pragma mark - Lock state
 
 @interface SBPowerDownViewController : UIViewController
-@end
-
-@interface CSCoverSheetViewController : UIViewController
 @end
 
 @interface SBCoverSheetPresentationManager : NSObject
