@@ -1,6 +1,6 @@
 # AndroBar
 
-Android's navigation bar for iOS 15 and 16.
+Android's navigation bar for iOS 15 and later.
 
 <p>
   <img src="Screenshots/home.png" width="240" alt="AndroBar on the Home Screen">
