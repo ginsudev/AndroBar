@@ -7,11 +7,6 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-#pragma mark - Helpers
-
-/// Reads an object ivar by name. Returns nil if the ivar is missing or isn't an object.
-FOUNDATION_EXPORT id _Nullable ABObjectIvar(id _Nullable object, const char *name);
-
 #pragma mark - Applications
 
 @interface SBApplicationProcessState : NSObject
@@ -129,16 +124,6 @@ FOUNDATION_EXPORT id _Nullable ABObjectIvar(id _Nullable object, const char *nam
 #pragma mark - Home screen
 
 @interface SBFloatingDockWindow : UIWindow
-@end
-
-#pragma mark - Home bar
-
-@interface MTLumaDodgePillSettings : NSObject
-@property (nonatomic) CGFloat brightLumaThreshold;
-@property (nonatomic) CGFloat darkLumaThreshold;
-@end
-
-@interface MTLumaDodgePillView : UIView
 @end
 
 #pragma mark - Windows

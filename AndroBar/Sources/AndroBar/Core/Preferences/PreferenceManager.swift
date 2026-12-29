@@ -40,7 +40,6 @@ struct Settings {
         isEnabled = value("isEnabled", true)
 
         appearance = .init(
-            colouringStyle: ColouringStyle(rawValue: value("colouringStyle", 1)) ?? .smart,
             barHeight: value("barHeight", 40.0),
             barColour: color("barColour", "000000"),
             themeName: value("themeName", "Samsung"),

@@ -20,7 +20,7 @@ public final class AndroBarTweak: NSObject {
         FloatingDockHooks.activate()
         WindowLayoutHooks.activate()
         AppLayoutHooks.activate()
-        LumaHooks.activate()
+        HomeBarHooks.activate()
         GestureHooks.activate()
         SwitcherHooks.activate()
 

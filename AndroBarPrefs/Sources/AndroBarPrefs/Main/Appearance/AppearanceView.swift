@@ -61,21 +61,12 @@ private extension AppearanceView {
 
     var coloursSection: some View {
         Section {
-            Picker(Copy.colouring, selection: $preferenceStorage.colouringStyle.animation()) {
-                ForEach(ColouringStyle.allCases, id: \.rawValue) {
-                    Text($0.title)
-                        .tag($0.rawValue)
-                }
-            }
-
-            if ColouringStyle(rawValue: preferenceStorage.colouringStyle) == .custom {
-                HexColorPicker(selectedColorHex: $preferenceStorage.barColour.cometHex, title: Copy.bar)
-                HexColorPicker(selectedColorHex: $preferenceStorage.backColour.cometHex, title: Copy.back)
-                HexColorPicker(selectedColorHex: $preferenceStorage.homeColour.cometHex, title: Copy.home)
-                HexColorPicker(selectedColorHex: $preferenceStorage.switcherColour.cometHex, title: Copy.switcher)
-                HexColorPicker(selectedColorHex: $preferenceStorage.actionOneColour.cometHex, title: Copy.leftAction)
-                HexColorPicker(selectedColorHex: $preferenceStorage.actionTwoColour.cometHex, title: Copy.rightAction)
-            }
+            HexColorPicker(selectedColorHex: $preferenceStorage.barColour.cometHex, title: Copy.bar)
+            HexColorPicker(selectedColorHex: $preferenceStorage.backColour.cometHex, title: Copy.back)
+            HexColorPicker(selectedColorHex: $preferenceStorage.homeColour.cometHex, title: Copy.home)
+            HexColorPicker(selectedColorHex: $preferenceStorage.switcherColour.cometHex, title: Copy.switcher)
+            HexColorPicker(selectedColorHex: $preferenceStorage.actionOneColour.cometHex, title: Copy.leftAction)
+            HexColorPicker(selectedColorHex: $preferenceStorage.actionTwoColour.cometHex, title: Copy.rightAction)
         } header: {
             Text(Copy.colouring)
         } footer: {

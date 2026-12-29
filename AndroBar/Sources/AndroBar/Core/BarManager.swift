@@ -78,7 +78,6 @@ extension BarManager {
             isBlacklistedAppInFront = behaviour.blacklistedApps.contains(identifier)
         } else {
             isBlacklistedAppInFront = false
-            viewModel.adapt(to: .dark, opacity: 0.6)
         }
 
         updateWindow()

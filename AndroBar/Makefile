@@ -4,7 +4,7 @@ include $(THEOS)/makefiles/common.mk
 
 TWEAK_NAME = AndroBar
 
-AndroBar_PRIVATE_FRAMEWORKS = SpringBoard SpringBoardHome SpringBoardFoundation MaterialKit CoverSheet FrontBoard AccessibilityPhysicalInteraction
+AndroBar_PRIVATE_FRAMEWORKS = SpringBoard SpringBoardHome SpringBoardFoundation CoverSheet FrontBoard AccessibilityPhysicalInteraction
 AndroBar_FILES = $(shell find Sources/AndroBar -name '*.swift')
 AndroBar_FILES += $(shell find Sources/AndroBarC -name '*.m' -o -name '*.c' -o -name '*.mm' -o -name '*.cpp')
 AndroBar_FILES += $(shell find Sources/AndroBarLoader -name '*.m' -o -name '*.c' -o -name '*.mm' -o -name '*.cpp')

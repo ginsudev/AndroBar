@@ -10,10 +10,7 @@
 "BAR_HEIGHT" = "Bar height";
 "SIZE" = "Size";
 "COLOURING" = "Colouring";
-"COLOURING_DESC" = "The smart modes make AndroBar automatically adapt to the content behind it. Custom mode lets you choose a colour for each of AndroBar's elements.";
-"SMART" = "Smart";
-"SMART_TRANSPARENT" = "Smart (Transparent)";
-"CUSTOM" = "Custom";
+"COLOURING_DESC" = "Choose a colour for the bar and each of its buttons.";
 "BAR" = "Bar";
 "BACK" = "Back";
 "HOME" = "Home";

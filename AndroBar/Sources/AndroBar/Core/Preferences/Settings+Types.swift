@@ -8,7 +8,6 @@ import UIKit
 
 extension Settings {
     struct Appearance {
-        let colouringStyle: ColouringStyle
         let barHeight: Double
         let barColour: UIColor
         let themeName: String
@@ -34,12 +33,6 @@ extension Settings {
         let actions: [BarItem: ButtonAction]
         let apps: [BarItem: String]
         let colours: [BarItem: UIColor]
-    }
-
-    enum ColouringStyle: Int {
-        case smart = 1
-        case smartTransparent = 2
-        case custom = 3
     }
 
     enum GestureMode: Int {

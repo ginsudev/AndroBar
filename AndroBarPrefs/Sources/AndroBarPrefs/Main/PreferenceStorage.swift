@@ -25,7 +25,6 @@ final class PreferenceStorage: ObservableObject {
     @Published(key: "dotIcons", registry: registry) var dotIcons = false
 
     // Colours
-    @Published(key: "colouringStyle", registry: registry) var colouringStyle = 1
     @Published(key: "barColour", registry: registry) var barColour = "000000"
     @Published(key: "backColour", registry: registry) var backColour = "FFFFFF"
     @Published(key: "homeColour", registry: registry) var homeColour = "FFFFFF"
