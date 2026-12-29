@@ -30,7 +30,8 @@ final class BarWindow: SBFTouchPassThroughWindow {
         // Allow this window to show while the device is locked.
         _setSecure(true)
         // Stay above the Lock Screen, Control Centre and keyboards.
-        windowLevel = .statusBar + 9_999_999
+        // `.statusBar + n` fails to link with the iOS 26 SDK, so add to the raw value.
+        windowLevel = UIWindow.Level(rawValue: UIWindow.Level.statusBar.rawValue + 9_999_999)
         rootViewController = BarViewController()
     }
 }

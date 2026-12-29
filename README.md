@@ -26,9 +26,11 @@ Android's navigation bar for iOS 15 and 16.
 
 ## Building
 
-You'll need [Theos](https://theos.dev), Xcode 15.4, `ldid` and [Shook](https://github.com/ginsudev/Shook), with Comet and GSCore in `$THEOS/lib`.
+You'll need [Theos](https://theos.dev), a recent Xcode, the iOS 26.5 SDK in `$THEOS/sdks`, `ldid` and [Shook](https://github.com/ginsudev/Shook), with Comet and GSCore in `$THEOS/lib`.
 
 ```bash
 make package              # Rootful
 make package ROOTLESS=1   # Rootless
 ```
+
+The build uses the active Xcode. If yours is too old to read the iOS 26.5 SDK, pass an older one, e.g. `TARGET=iphone:clang:16.5:15.0` for Xcode 15.4. Comet and GSCore must have been built with the same Xcode or an older one.
