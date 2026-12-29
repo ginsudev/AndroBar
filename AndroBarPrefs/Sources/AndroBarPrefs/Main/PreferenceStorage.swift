@@ -35,7 +35,7 @@ final class PreferenceStorage: ObservableObject {
     // MARK: - Behaviour
     @Published(key: "hapticFeedback", registry: registry) var hapticFeedback = 1
     @Published(key: "useRipple", registry: registry) var useRipple = true
-    @Published(key: "gestureMode", registry: registry) var gestureMode = 3
+    @Published(key: "disableGestures", registry: registry) var disableGestures = true
     @Published(key: "showOnKB", registry: registry) var showOnKeyboard = true
     @Published(key: "showOnLSCC", registry: registry) var showOnLockScreen = true
     @Published(key: "blacklistApps", registry: registry) var blacklistedApps: [String] = []

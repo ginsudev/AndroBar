@@ -20,7 +20,8 @@ extension Settings {
     }
 
     struct Behaviour {
-        let gestureMode: GestureMode
+        /// Whether to turn off the swipes from the bottom edge that replace the Home button.
+        let disableGestures: Bool
         let hapticStyle: HapticStyle
         let useRipple: Bool
         let showOnKeyboard: Bool
@@ -33,12 +34,6 @@ extension Settings {
         let actions: [BarItem: ButtonAction]
         let apps: [BarItem: String]
         let colours: [BarItem: UIColor]
-    }
-
-    enum GestureMode: Int {
-        case stock = 1
-        case showHide = 2
-        case nothing = 3
     }
 
     enum HapticStyle: Int {

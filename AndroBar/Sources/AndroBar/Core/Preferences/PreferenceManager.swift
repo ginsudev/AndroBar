@@ -48,7 +48,7 @@ struct Settings {
         )
 
         behaviour = .init(
-            gestureMode: GestureMode(rawValue: value("gestureMode", 3)) ?? .nothing,
+            disableGestures: value("disableGestures", true),
             hapticStyle: HapticStyle(rawValue: value("hapticFeedback", 1)) ?? .none,
             useRipple: value("useRipple", true),
             showOnKeyboard: value("showOnKB", true),

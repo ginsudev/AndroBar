@@ -13,7 +13,9 @@ struct BehaviourView: View {
     var body: some View {
         Form {
             buttonsSection
-            gesturesSection
+            if UIDevice.usesHomeGestures {
+                gesturesSection
+            }
             feedbackSection
             visibilitySection
             blacklistSection
@@ -47,17 +49,14 @@ private extension BehaviourView {
 
     var gesturesSection: some View {
         Section {
-            Picker(Copy.gestures, selection: $preferenceStorage.gestureMode) {
-                ForEach(GestureMode.allCases, id: \.rawValue) {
-                    Text($0.title)
-                        .tag($0.rawValue)
-                }
+            Toggle(isOn: $preferenceStorage.disableGestures) {
+                SubtitleText(
+                    title: Copy.disableGestures,
+                    subtitle: Copy.disableGesturesDesc
+                )
             }
-            .pickerStyle(.segmented)
         } header: {
             Text(Copy.gestures)
-        } footer: {
-            Text(Copy.gesturesDesc)
         }
     }
 
@@ -109,6 +108,13 @@ private extension BehaviourView {
         } footer: {
             Text(Copy.blacklistDesc)
         }
+    }
+}
+
+private extension UIDevice {
+    /// Whether swiping up from the bottom edge goes Home. iPhones with a Home button open Control Centre instead.
+    static var usesHomeGestures: Bool {
+        isFaceIDiPhone || current.userInterfaceIdiom == .pad
     }
 }
 

@@ -29,10 +29,8 @@
 "BUTTON_ORDERING" = "Button ordering";
 "BUTTON_ORDERING_DESC" = "Drag to change the order of AndroBar's buttons.";
 "GESTURES" = "Gestures";
-"GESTURES_DESC" = "Keep the stock multitasking gestures, replace them with a swipe up that hides and shows AndroBar, or turn them off.";
-"STOCK" = "Stock";
-"SWIPE_TO_HIDE" = "Swipe to hide";
-"NOTHING" = "Nothing";
+"DISABLE_GESTURES" = "Disable gestures";
+"DISABLE_GESTURES_DESC" = "Turn off the swipes up from the bottom edge that go Home and open the app switcher. They still work while AndroBar is hidden.";
 "FEEDBACK" = "Feedback";
 "HAPTIC_FEEDBACK" = "Haptic feedback";
 "NONE" = "None";

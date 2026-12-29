@@ -25,18 +25,4 @@ extension BehaviourView {
             }
         }
     }
-
-    enum GestureMode: Int, CaseIterable {
-        case stock = 1
-        case showHide = 2
-        case nothing = 3
-
-        var title: String {
-            switch self {
-            case .stock: return Copy.stock
-            case .showHide: return Copy.swipeToHide
-            case .nothing: return Copy.nothing
-            }
-        }
-    }
 }

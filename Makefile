@@ -16,4 +16,6 @@ include $(THEOS)/makefiles/common.mk
 SUBPROJECTS += AndroBar
 SUBPROJECTS += AndroBarPrefs
 SUBPROJECTS += AndroBarScreenshots
+SUBPROJECTS += AndroBarKeyboard
+SUBPROJECTS += AndroBarCC
 include $(THEOS_MAKE_PATH)/aggregate.mk

@@ -10,7 +10,8 @@ import UIKit
 final class BarManager {
     static let shared = BarManager()
 
-    let viewModel = BarView.ViewModel()
+    /// Whether the user has hidden the bar from Control Center.
+    private var isCollapsed = false
 
     /// Whether the bar is on screen. False in blacklisted apps, or while the keyboard replaces it.
     var isActive: Bool {
@@ -20,12 +21,12 @@ final class BarManager {
     /// Whether an app should end above the bar, rather than fill the screen.
     func reservesSpace(in identifier: String?) -> Bool {
         guard let identifier else { return false }
-        return !viewModel.isCollapsed && !behaviour.blacklistedApps.contains(identifier)
+        return !isCollapsed && !behaviour.blacklistedApps.contains(identifier)
     }
 
     /// Whether SpringBoard's own windows should end above the bar.
     var reservesSpaceInSpringBoard: Bool {
-        !viewModel.isCollapsed && !isBlacklistedAppInFront
+        !isCollapsed && !isBlacklistedAppInFront
     }
 
     private var window: BarWindow?
@@ -98,27 +99,20 @@ extension BarManager {
     }
 }
 
-// MARK: - Swipe to hide / show
+// MARK: - Hide / show
 
 extension BarManager {
-    func collapse() {
-        guard !viewModel.isCollapsed else { return }
-        viewModel.isCollapsed = true
-        AppLayoutManager.shared.updateForegroundApps()
-        WindowLayoutManager.shared.updateWindows()
-        HapticManager.playHaptic(.medium)
+    /// Whether the user has the bar showing. False if the tweak is turned off.
+    var isShown: Bool {
+        window != nil && !isCollapsed
     }
 
-    /// Shows the bar again if a bottom edge swipe started where the bar would be.
-    func expandIfNeeded(for recogniser: UIPanGestureRecognizer) {
-        guard viewModel.isCollapsed,
-              let controller = window?.rootViewController as? BarViewController,
-              controller.barFrame.contains(recogniser.location(in: recogniser.view))
-        else { return }
-        viewModel.isCollapsed = false
+    func setShown(_ isShown: Bool) {
+        guard let window, isShown == isCollapsed else { return }
+        isCollapsed = !isShown
+        (window.rootViewController as? BarViewController)?.isBarHidden = isCollapsed
         AppLayoutManager.shared.updateForegroundApps()
         WindowLayoutManager.shared.updateWindows()
-        HapticManager.playHaptic(.medium)
     }
 }
 

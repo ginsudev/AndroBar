@@ -16,20 +16,12 @@ final class GestureHooks {
 
         @Hook("_shouldBeginBottomEdgePanGesture:")
         func shouldBeginBottomEdgePanGesture(_ recogniser: UIPanGestureRecognizer) -> Bool {
-            // Without the bar (e.g. in blacklisted apps), the system gestures are the only way out.
-            guard BarManager.shared.isActive else {
-                return orig.shouldBeginBottomEdgePanGesture(recogniser)
-            }
-
-            switch PreferenceManager.shared.settings.behaviour.gestureMode {
-            case .stock:
-                return orig.shouldBeginBottomEdgePanGesture(recogniser)
-            case .showHide:
-                BarManager.shared.expandIfNeeded(for: recogniser)
-                return false
-            case .nothing:
-                return false
-            }
+            // Without the bar's Home button, the system gestures are the only way out.
+            guard PreferenceManager.shared.settings.behaviour.disableGestures,
+                  BarManager.shared.isActive,
+                  BarManager.shared.isShown
+            else { return orig.shouldBeginBottomEdgePanGesture(recogniser) }
+            return false
         }
     }
 }

@@ -28,4 +28,14 @@ public final class AndroBarTweak: NSObject {
             StatusBarHooks.activate()
         }
     }
+
+    // MARK: Used by the Control Center toggle
+
+    public static func isBarShown() -> Bool {
+        BarManager.shared.isShown
+    }
+
+    public static func setBarShown(_ isShown: Bool) {
+        BarManager.shared.setShown(isShown)
+    }
 }
