@@ -8,24 +8,9 @@ import CydiaSubstrate
 import Shook
 import UIKit
 
-/// Makes room for the bar in apps.
+/// Finds the screenshots of shortened apps.
 @HookGroup
 final class AppLayoutHooks {
-
-    @ClassHook("SBDeviceApplicationSceneHandle", type: SBDeviceApplicationSceneHandle.self)
-    final class SBDeviceApplicationSceneHandle_Hook {
-
-        /// Called whenever an app opens, rotates or changes layout.
-        @Hook("_modifyApplicationSceneSettings:fromRequestContext:entity:")
-        func modifyApplicationSceneSettings(
-            _ settings: UIMutableApplicationSceneSettings,
-            fromRequestContext context: AnyObject?,
-            entity workspaceEntity: AnyObject?
-        ) {
-            orig.modifyApplicationSceneSettings(settings, fromRequestContext: context, entity: workspaceEntity)
-            AppLayoutManager.shared.layOut(settings, for: target)
-        }
-    }
 
     @ClassHook("SBAppSwitcherSnapshotImageCache", type: NSObject.self)
     final class SBAppSwitcherSnapshotImageCache_Hook {
@@ -83,6 +68,46 @@ final class AppLayoutHooks {
                 return shortened
             }
             return snapshot(referenceSize)
+        }
+    }
+}
+
+/// Resizes apps, up to iOS 26.
+@HookGroup
+final class AppSceneHooks {
+
+    @ClassHook("SBDeviceApplicationSceneHandle", type: SBDeviceApplicationSceneHandle.self)
+    final class SBDeviceApplicationSceneHandle_Hook {
+
+        /// Called whenever an app opens, rotates or changes layout.
+        @Hook("_modifyApplicationSceneSettings:fromRequestContext:entity:")
+        func modifyApplicationSceneSettings(
+            _ settings: UIMutableApplicationSceneSettings,
+            fromRequestContext context: AnyObject?,
+            entity workspaceEntity: AnyObject?
+        ) {
+            orig.modifyApplicationSceneSettings(settings, fromRequestContext: context, entity: workspaceEntity)
+            AppLayoutManager.shared.layOut(settings, for: target)
+        }
+    }
+}
+
+/// Resizes apps on iOS 27, which renamed the method.
+@HookGroup
+final class AppSceneHooks27 {
+
+    @ClassHook("SBDeviceApplicationSceneHandle", type: SBDeviceApplicationSceneHandle.self)
+    final class SBDeviceApplicationSceneHandle_Hook {
+
+        /// Called whenever an app opens, rotates or changes layout.
+        @Hook("_modifyApplicationSceneAndSceneSettings:fromRequestContext:entity:")
+        func modifyApplicationSceneSettings(
+            _ settings: UIMutableApplicationSceneSettings,
+            fromRequestContext context: AnyObject?,
+            entity workspaceEntity: AnyObject?
+        ) {
+            orig.modifyApplicationSceneSettings(settings, fromRequestContext: context, entity: workspaceEntity)
+            AppLayoutManager.shared.layOut(settings, for: target)
         }
     }
 }

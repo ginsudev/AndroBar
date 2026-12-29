@@ -7,6 +7,10 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+/// For classes that some versions of iOS don't have. Linking to one normally would stop the tweak loading there.
+/// Only use them behind an `#available` check.
+#define AB_WEAK_CLASS __attribute__((weak_import))
+
 #pragma mark - Applications
 
 @interface SBApplicationProcessState : NSObject
@@ -19,10 +23,15 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, readonly, getter=isClassic) BOOL classic;
 @end
 
+@class SBSceneManager;
+@class SBWindowScene;
+
 @interface SpringBoard : UIApplication
 - (void)_simulateHomeButtonPressWithCompletion:(nullable void (^)(void))completion NS_SWIFT_DISABLE_ASYNC;
 - (nullable id)_accessibilityTopDisplay;
-- (nullable SBApplication *)_accessibilityFrontMostApplication;
+- (nullable SBApplication *)_accessibilityFrontMostApplication; // Until iOS 26
+- (nullable SBWindowScene *)embeddedDisplayWindowScene; // iOS 16+
+- (nullable SBSceneManager *)sceneManager; // iOS 27
 @end
 
 #pragma mark - App scenes
@@ -61,7 +70,8 @@ NS_ASSUME_NONNULL_BEGIN
 - (nullable NSSet *)externalForegroundApplicationSceneHandles;
 @end
 
-@interface SBSceneManagerCoordinator : NSObject
+/// Until iOS 26.
+AB_WEAK_CLASS @interface SBSceneManagerCoordinator : NSObject
 + (nullable SBSceneManager *)mainDisplaySceneManager;
 @end
 
@@ -70,7 +80,7 @@ NS_ASSUME_NONNULL_BEGIN
 @interface SBMediaController : NSObject
 + (nullable instancetype)sharedInstance;
 - (BOOL)togglePlayPauseForEventSource:(long long)source;
-- (BOOL)changeTrack:(int)track eventSource:(long long)source;
+- (BOOL)changeTrack:(long long)track eventSource:(long long)source; // `track` is an `int` before iOS 27
 @end
 
 @interface SBHIconManager : NSObject
@@ -83,10 +93,9 @@ NS_ASSUME_NONNULL_BEGIN
 - (BOOL)isShowingLeadingCustomView;
 @end
 
-@interface SBIconController : NSObject
-+ (nullable instancetype)sharedInstance;
+/// The Home Screen. iOS 18 added `SBHomeScreenController`, and iOS 26 removed these from `SBIconController`.
+@protocol SBHomeScreenControlling <NSObject>
 @property (nonatomic, readonly) SBHIconManager *iconManager;
-- (void)presentLibraryOverlayForIconManager:(SBHIconManager *)iconManager;
 - (void)presentTodayOverlayForIconManager:(SBHIconManager *)iconManager;
 - (void)handleSpotlightPresentationFromViewController:(id)controller;
 - (BOOL)areAnyIconViewContextMenusShowing;
@@ -96,8 +105,12 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)handleHomeButtonTap;
 @end
 
+@interface SBIconController : NSObject <SBHomeScreenControlling>
++ (nullable instancetype)sharedInstance; // Gone by iOS 26
+@end
+
 @interface SBControlCenterController : UIViewController
-+ (nullable instancetype)sharedInstance;
++ (nullable instancetype)sharedInstance; // Gone by iOS 18.4
 - (void)presentAnimated:(BOOL)animated completion:(nullable void (^)(void))completion NS_SWIFT_DISABLE_ASYNC;
 - (BOOL)handleMenuButtonTap;
 @end
@@ -109,14 +122,19 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)unlock;
 @end
 
-@interface SBReachabilityManager : NSObject
-+ (nullable instancetype)sharedInstance;
+@protocol SBReachabilityToggling <NSObject>
 - (void)toggleReachability;
+@end
+
+/// Until iOS 26.
+AB_WEAK_CLASS @interface SBReachabilityManager : NSObject <SBReachabilityToggling>
++ (nullable instancetype)sharedInstance;
 @end
 
 @interface AXPISystemActionHelper : NSObject
 + (nullable instancetype)sharedInstance;
 - (void)toggleAppSwitcher;
+- (void)toggleAppLibrary;
 @end
 
 #pragma mark - Lock state
@@ -125,7 +143,7 @@ NS_ASSUME_NONNULL_BEGIN
 @end
 
 @interface SBCoverSheetPresentationManager : NSObject
-+ (nullable instancetype)sharedInstance;
++ (nullable instancetype)sharedInstance; // Until iOS 26
 - (BOOL)hasBeenDismissedSinceKeybagLock;
 - (BOOL)isPresented;
 - (void)setCoverSheetPresented:(BOOL)presented animated:(BOOL)animated withCompletion:(nullable void (^)(void))completion NS_SWIFT_DISABLE_ASYNC;
@@ -135,7 +153,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface SBAssistantController : NSObject
 + (nullable instancetype)sharedInstance;
-+ (BOOL)isVisible;
++ (BOOL)isVisible; // Until iOS 26
+- (BOOL)isVisible; // iOS 16+
 - (void)dismissAssistantViewInEverySceneIfNecessary;
 @end
 
@@ -156,15 +175,35 @@ NS_ASSUME_NONNULL_BEGIN
 - (BOOL)handleHomeButtonPress;
 @end
 
-/// The app switcher. Its class was renamed in iOS 16, and linking to one that's missing would stop the tweak loading.
-FOUNDATION_EXPORT id<SBAppSwitching> _Nullable ABSharedAppSwitcher(void);
+/// The app switcher, from iOS 16. It was called `SBMainSwitcherViewController` before.
+AB_WEAK_CLASS @interface SBMainSwitcherControllerCoordinator : NSObject <SBAppSwitching>
++ (nullable instancetype)sharedInstance;
+@end
 
 #pragma mark - Home screen
 
 @interface SBFloatingDockWindow : UIWindow
 @end
 
+/// The system home bar.
+@interface SBHomeGrabberView : UIView
+- (void)setHidden:(BOOL)hidden forReason:(NSString *)reason withAnimationSettings:(nullable id)settings;
+@end
+
+/// Shows Spotlight.
+@interface SBSpotlightMultiplexingViewController : UIViewController
+@property (nonatomic, readonly, nullable) UIView *inputUIView; // iOS 27. The keyboard, which comes from another process
+@end
+
 #pragma mark - Windows
+
+/// Holds what used to be shared instances. From iOS 16.
+AB_WEAK_CLASS @interface SBWindowScene : UIWindowScene
+- (nullable id<SBHomeScreenControlling>)homeScreenController; // iOS 26+. Nil on iOS 18
+- (nullable SBControlCenterController *)controlCenterController;
+- (nullable SBCoverSheetPresentationManager *)coverSheetPresentationManager;
+- (nullable id<SBReachabilityToggling>)reachabilityController; // iOS 27
+@end
 
 @interface SBFTouchPassThroughWindow : UIWindow
 - (instancetype)initWithScreen:(UIScreen *)screen role:(nullable id)role debugName:(NSString *)debugName; // iOS 15
