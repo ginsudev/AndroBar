@@ -42,9 +42,27 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)updateSettingsWithBlock:(void (NS_NOESCAPE ^)(UIMutableApplicationSceneSettings *settings))block;
 @end
 
+/// The link in the status bar to whatever opened an app, such as "◀ Safari".
+/// Implemented by `SBDeviceApplicationSceneStatusBarBreadcrumbProvider`. The methods vary between versions of iOS.
+@protocol SBBreadcrumbProviding <NSObject>
+@optional
+- (BOOL)hasBreadcrumb;
+- (BOOL)_hasPrimaryBreadcrumb; // iOS 16, where `hasBreadcrumb` includes the "open in app" link on the right
+- (BOOL)activateBreadcrumbIfPossible;
+@end
+
 @interface SBDeviceApplicationSceneHandle : NSObject
 @property (nonatomic, readonly, nullable) SBApplication *application;
 @property (nonatomic, readonly, nullable) FBScene *sceneIfExists;
+@property (nonatomic, readonly, nullable) id<SBBreadcrumbProviding> breadcrumbProvider;
+@end
+
+@interface SBSceneManager : NSObject
+- (nullable NSSet *)externalForegroundApplicationSceneHandles;
+@end
+
+@interface SBSceneManagerCoordinator : NSObject
++ (nullable SBSceneManager *)mainDisplaySceneManager;
 @end
 
 #pragma mark - Quick actions
@@ -56,6 +74,13 @@ NS_ASSUME_NONNULL_BEGIN
 @end
 
 @interface SBHIconManager : NSObject
+- (BOOL)hasOpenFolder;
+- (BOOL)isEditing;
+- (BOOL)isShowingModalInteraction;
+- (BOOL)isFolderPageManagementUIVisible;
+- (BOOL)isShowingPullDownSearchOrTransitioningToVisible;
+/// The Today View page, on iPhone.
+- (BOOL)isShowingLeadingCustomView;
 @end
 
 @interface SBIconController : NSObject
@@ -64,11 +89,17 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)presentLibraryOverlayForIconManager:(SBHIconManager *)iconManager;
 - (void)presentTodayOverlayForIconManager:(SBHIconManager *)iconManager;
 - (void)handleSpotlightPresentationFromViewController:(id)controller;
+- (BOOL)areAnyIconViewContextMenusShowing;
+- (BOOL)isMainDisplayLibraryViewVisible;
+- (BOOL)isTodayOverlayPresented;
+- (BOOL)isTodayOverlaySpotlightVisible;
+- (void)handleHomeButtonTap;
 @end
 
 @interface SBControlCenterController : UIViewController
 + (nullable instancetype)sharedInstance;
 - (void)presentAnimated:(BOOL)animated completion:(nullable void (^)(void))completion NS_SWIFT_DISABLE_ASYNC;
+- (BOOL)handleMenuButtonTap;
 @end
 
 @interface SBOrientationLockManager : NSObject
@@ -96,7 +127,37 @@ NS_ASSUME_NONNULL_BEGIN
 @interface SBCoverSheetPresentationManager : NSObject
 + (nullable instancetype)sharedInstance;
 - (BOOL)hasBeenDismissedSinceKeybagLock;
+- (BOOL)isPresented;
+- (void)setCoverSheetPresented:(BOOL)presented animated:(BOOL)animated withCompletion:(nullable void (^)(void))completion NS_SWIFT_DISABLE_ASYNC;
 @end
+
+#pragma mark - System screens
+
+@interface SBAssistantController : NSObject
++ (nullable instancetype)sharedInstance;
++ (BOOL)isVisible;
+- (void)dismissAssistantViewInEverySceneIfNecessary;
+@end
+
+/// Full-screen calls, Voice Control, and other screens that cover apps.
+@interface SBTransientOverlayPresentationManager : NSObject
+- (BOOL)hasActivePresentation;
+- (BOOL)handleHomeButtonPress;
+@end
+
+@interface SBMainWorkspace : NSObject
++ (nullable instancetype)sharedInstance;
+- (nullable SBTransientOverlayPresentationManager *)transientOverlayPresentationManager;
+@end
+
+@protocol SBAppSwitching <NSObject>
+@optional
+- (BOOL)isAnySwitcherVisible;
+- (BOOL)handleHomeButtonPress;
+@end
+
+/// The app switcher. Its class was renamed in iOS 16, and linking to one that's missing would stop the tweak loading.
+FOUNDATION_EXPORT id<SBAppSwitching> _Nullable ABSharedAppSwitcher(void);
 
 #pragma mark - Home screen
 

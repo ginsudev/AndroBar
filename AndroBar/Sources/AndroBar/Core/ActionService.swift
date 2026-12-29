@@ -49,59 +49,38 @@ private extension ActionService {
         let topDisplay = springBoard?._accessibilityTopDisplay()
 
         guard !(topDisplay is SBPowerDownViewController),
-              SBCoverSheetPresentationManager.sharedInstance()?.hasBeenDismissedSinceKeybagLock() == true
+              SBCoverSheetPresentationManager.sharedInstance()?.hasBeenDismissedSinceKeybagLock() == true,
+              !SystemScreens.closeFront()
         else { return }
 
-        // These close with a Home press, even when an app is open underneath.
-        guard !isSystemScreenOpen else {
-            home()
+        guard let application = springBoard?._accessibilityFrontMostApplication() else {
+            SystemScreens.closeFrontOnHomeScreen()
             return
         }
-        // There's nothing to go back to on the Home Screen.
-        guard let processIdentifier = springBoard?._accessibilityFrontMostApplication()?.processState?.pid else { return }
+        guard let processIdentifier = application.processState?.pid else { return }
 
         BackRequest.send(to: processIdentifier) { didUsePress in
-            if !didUsePress { home() }
+            // The user may have left the app while it was replying.
+            guard !didUsePress, springBoard?._accessibilityFrontMostApplication() === application else { return }
+            if !returnToOpener(of: application) { home() }
         }
     }
 
-    /// Whether something of SpringBoard's is open on top of an app or the Home Screen.
-    var isSystemScreenOpen: Bool {
-        let iconController = sharedInstance(of: "SBIconController")
-        let iconManager = iconController?.androBarObject("iconManager")
-        return sharedInstance(of: "SBControlCenterController").isTrue("isPresented")
-            || sharedInstance(of: "SBCoverSheetPresentationManager").isTrue("isPresented")
-            || sharedInstance(of: "SBMainSwitcherControllerCoordinator").isTrue("isAnySwitcherVisible")
-            || iconController.isTrue("isAnySearchVisibleOrTransitioning")
-            || iconManager.isTrue("hasOpenFolder")
-            || iconManager.isTrue("isEditing")
-            || iconManager.isTrue("isOverlayTodayOrLibraryViewVisible")
-            || iconManager.isTrue("isMainDisplayLibraryViewVisible")
-    }
+    /// Follows the link in the status bar, such as "◀ Safari", to whatever opened this app.
+    ///
+    /// iOS keeps track of this, and forgets it once the user leaves the app another way.
+    /// - Returns: False if nothing did, such as when it was opened from the Home Screen.
+    func returnToOpener(of application: SBApplication) -> Bool {
+        let handle = SBSceneManagerCoordinator.mainDisplaySceneManager()?
+            .externalForegroundApplicationSceneHandles()?
+            .lazy
+            .compactMap { $0 as? SBDeviceApplicationSceneHandle }
+            .first { $0.application === application }
 
-    /// Not every version of iOS has all of these, and calling one that's missing would crash SpringBoard.
-    func sharedInstance(of className: String) -> NSObject? {
-        (NSClassFromString(className) as? NSObject.Type).flatMap { type in
-            let selector = Selector(("sharedInstance"))
-            return type.responds(to: selector) ? type.perform(selector)?.takeUnretainedValue() as? NSObject : nil
-        }
-    }
-}
-
-private extension NSObjectProtocol {
-    /// Calls a method that returns an object, if it exists.
-    func androBarObject(_ name: String) -> NSObject? {
-        let selector = Selector(name)
-        guard responds(to: selector) else { return nil }
-        return perform(selector)?.takeUnretainedValue() as? NSObject
-    }
-}
-
-private extension Optional where Wrapped == NSObject {
-    /// Reads a flag. False if it doesn't exist.
-    func isTrue(_ name: String) -> Bool {
-        guard let self, self.responds(to: Selector(name)) else { return false }
-        return self.value(forKey: name) as? Bool == true
+        guard let provider = handle?.breadcrumbProvider,
+              provider._hasPrimaryBreadcrumb?() ?? provider.hasBreadcrumb?() ?? false
+        else { return false }
+        return provider.activateBreadcrumbIfPossible?() != nil
     }
 }
 
