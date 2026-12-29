@@ -180,6 +180,12 @@ private extension BackNavigator {
 private extension BackNavigator {
     /// Does what tapping the first tab does, including asking and telling the app about it.
     func selectFirstTab(of controller: UITabBarController) -> Result {
+        #if compiler(>=6.0) // Needs the iOS 18 SDK.
+        // Apps that use `UITab`, which includes SwiftUI from iOS 27, have no list of view controllers.
+        if #available(iOS 18.0, *), controller.viewControllers == nil {
+            return selectFirstUITab(of: controller)
+        }
+        #endif
         guard let first = controller.viewControllers?.first, controller.selectedViewController !== first,
               // Apps that draw their own tab bar hide this one, and theirs wouldn't notice the change.
               controller.tabBar.fills(atLeast: 0.01, of: controller.view)
@@ -194,6 +200,24 @@ private extension BackNavigator {
         delegate?.tabBarController?(controller, didSelect: first)
         return .wentBack
     }
+
+    #if compiler(>=6.0)
+    @available(iOS 18.0, *)
+    func selectFirstUITab(of controller: UITabBarController) -> Result {
+        let previous = controller.selectedTab
+        guard let first = controller.tabs.first(where: { !$0.isHidden }), previous !== first,
+              controller.tabBar.fills(atLeast: 0.01, of: controller.view)
+        else { return .nothingToClose }
+        guard controller.transitionCoordinator == nil else { return .blocked }
+
+        let delegate = controller.delegate
+        if #available(iOS 18.4, *), !first.isEnabled { return .blocked }
+        guard delegate?.tabBarController?(controller, shouldSelectTab: first) ?? true else { return .blocked }
+        controller.selectedTab = first
+        delegate?.tabBarController?(controller, didSelectTab: first, previousTab: previous)
+        return .wentBack
+    }
+    #endif
 }
 
 // MARK: - Alerts and sheets
