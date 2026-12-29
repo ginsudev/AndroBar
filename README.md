@@ -5,7 +5,10 @@ Android's navigation bar for iOS 15 and 16.
 ## Structure
 
 - `AndroBar/`: the tweak, injected into SpringBoard. Hooks use [Shook](https://github.com/ginsudev/Shook), and the bar is SwiftUI.
+- `AndroBarScreenshots/`: a small tweak for the screenshot editor, which is a separate app (`ScreenshotServicesService`). It reads the bar's height from a Darwin notification that `WindowLayoutManager` publishes.
 - `AndroBarPrefs/`: the preference bundle, built with [Comet](https://github.com/ginsudev/Comet) and GSCore.
+
+Apps end where the bar begins. `AppLayoutManager` shortens each app's scene from SpringBoard, so nothing is injected into apps. Letterboxed apps and iPad multitasking are left alone. `WindowLayoutManager` does the same for SpringBoard's own windows: the home screen, Control Centre, alerts and screenshot previews.
 
 GSCore's `Ecosystem` lets other tweaks (e.g. Dodo) read AndroBar's height. It relies on the names `AndroBar.dylib` and `com.ginsu.androbar.plist`, and the keys `isEnabled` and `barHeight`, so don't rename them.
 

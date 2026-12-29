@@ -17,12 +17,14 @@ public final class AndroBarTweak: NSObject {
         guard PreferenceManager.shared.settings.isEnabled else { return }
 
         LifecycleHooks.activate()
-        HomeScreenLayoutHooks.activate()
+        FloatingDockHooks.activate()
+        WindowLayoutHooks.activate()
+        AppLayoutHooks.activate()
         LumaHooks.activate()
         GestureHooks.activate()
         SwitcherHooks.activate()
 
-        if UIDevice.currentIsIPad() {
+        if UIDevice.current.userInterfaceIdiom == .pad {
             StatusBarHooks.activate()
         }
     }

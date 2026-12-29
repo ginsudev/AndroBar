@@ -21,6 +21,7 @@ FOUNDATION_EXPORT id _Nullable ABObjectIvar(id _Nullable object, const char *nam
 @interface SBApplication : NSObject
 @property (nonatomic, readonly, nullable) NSString *bundleIdentifier;
 @property (nonatomic, readonly, nullable) SBApplicationProcessState *processState;
+@property (nonatomic, readonly, getter=isClassic) BOOL classic;
 @end
 
 @interface SBApplicationController : NSObject
@@ -47,6 +48,28 @@ FOUNDATION_EXPORT id _Nullable ABObjectIvar(id _Nullable object, const char *nam
 + (nullable instancetype)sharedInstance;
 - (nullable SBWorkspaceTransitionRequest *)createRequestForApplicationActivation:(SBDeviceApplicationSceneEntity *)entity options:(NSUInteger)options;
 - (BOOL)executeTransitionRequest:(SBWorkspaceTransitionRequest *)request;
+@end
+
+#pragma mark - App scenes
+
+@interface UIApplicationSceneSettings : NSObject
+@property (nonatomic, readonly, getter=isForeground) BOOL foreground;
+@end
+
+@interface UIMutableApplicationSceneSettings : UIApplicationSceneSettings
+@property (nonatomic) CGRect frame;
+@property (nonatomic) UIEdgeInsets safeAreaInsetsPortrait;
+@property (nonatomic) CGFloat homeAffordanceOverlayAllowance;
+@end
+
+@interface FBScene : NSObject
+@property (nonatomic, readonly) UIApplicationSceneSettings *settings;
+- (void)updateSettingsWithBlock:(void (NS_NOESCAPE ^)(UIMutableApplicationSceneSettings *settings))block;
+@end
+
+@interface SBDeviceApplicationSceneHandle : NSObject
+@property (nonatomic, readonly, nullable) SBApplication *application;
+@property (nonatomic, readonly, nullable) FBScene *sceneIfExists;
 @end
 
 #pragma mark - Quick actions
@@ -105,18 +128,7 @@ FOUNDATION_EXPORT id _Nullable ABObjectIvar(id _Nullable object, const char *nam
 
 #pragma mark - Home screen
 
-@interface SBDockView : UIView
-@end
-
 @interface SBFloatingDockWindow : UIWindow
-@end
-
-@interface SBRootFolderView : UIView
-@end
-
-@interface SBIconListPageControl : UIPageControl
-@property (nonatomic, weak, nullable) id delegate;
-- (void)_setCustomVerticalPadding:(CGFloat)padding;
 @end
 
 #pragma mark - Home bar
@@ -145,10 +157,6 @@ FOUNDATION_EXPORT id _Nullable ABObjectIvar(id _Nullable object, const char *nam
 
 @interface UIWindow (AndroBar)
 - (void)_setSecure:(BOOL)secure;
-@end
-
-@interface UIDevice (AndroBar)
-+ (BOOL)currentIsIPad;
 @end
 
 NS_ASSUME_NONNULL_END

@@ -4,7 +4,7 @@ export ARCHS = arm64 arm64e
 export TARGET = iphone:clang:16.5:15.0
 
 ROOTLESS ?= 0
-INSTALL_TARGET_PROCESSES = SpringBoard
+INSTALL_TARGET_PROCESSES = SpringBoard ScreenshotServicesService
 export PACKAGE_VERSION = 4.0.0
 
 ifeq ($(ROOTLESS),1)
@@ -15,4 +15,5 @@ include $(THEOS)/makefiles/common.mk
 
 SUBPROJECTS += AndroBar
 SUBPROJECTS += AndroBarPrefs
+SUBPROJECTS += AndroBarScreenshots
 include $(THEOS_MAKE_PATH)/aggregate.mk

@@ -16,6 +16,15 @@ final class LumaHooks {
     @ClassHook("MTLumaDodgePillView", type: MTLumaDodgePillView.self)
     final class MTLumaDodgePillView_Hook {
 
+        /// Apps end above the bar, so measure there rather than the empty space behind it.
+        /// The transform is on the superview's layer because the home bar's own frame is often reset.
+        @Hook("layoutSubviews")
+        func layoutSubviews() {
+            orig.layoutSubviews()
+            let barHeight = PreferenceManager.shared.settings.appearance.barHeight
+            target.superview?.layer.sublayerTransform = CATransform3DMakeTranslation(0, -barHeight, 0)
+        }
+
         @Hook("backdropLayer:didChangeLuma:")
         func backdropLayer(_ layer: AnyObject?, didChangeLuma luma: CGFloat) {
             orig.backdropLayer(layer, didChangeLuma: luma)

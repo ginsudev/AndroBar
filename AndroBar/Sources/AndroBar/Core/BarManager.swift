@@ -17,6 +17,17 @@ final class BarManager {
         window != nil && !isBlacklistedAppInFront && !isKeyboardVisible
     }
 
+    /// Whether an app should end above the bar, rather than fill the screen.
+    func reservesSpace(in identifier: String?) -> Bool {
+        guard let identifier else { return false }
+        return !viewModel.isCollapsed && !behaviour.blacklistedApps.contains(identifier)
+    }
+
+    /// Whether SpringBoard's own windows should end above the bar.
+    var reservesSpaceInSpringBoard: Bool {
+        !viewModel.isCollapsed && !isBlacklistedAppInFront
+    }
+
     private var window: BarWindow?
     private var isBlacklistedAppInFront = false
     private var isKeyboardVisible = false
@@ -78,6 +89,7 @@ extension BarManager {
             window = .make()
         }
         window?.isHidden = !isActive
+        WindowLayoutManager.shared.updateWindows()
     }
 
     private func observe(_ name: Notification.Name, handler: @escaping () -> Void) {
@@ -93,6 +105,8 @@ extension BarManager {
     func collapse() {
         guard !viewModel.isCollapsed else { return }
         viewModel.isCollapsed = true
+        AppLayoutManager.shared.updateForegroundApps()
+        WindowLayoutManager.shared.updateWindows()
         HapticManager.playHaptic(.medium)
     }
 
@@ -103,6 +117,8 @@ extension BarManager {
               controller.barFrame.contains(recogniser.location(in: recogniser.view))
         else { return }
         viewModel.isCollapsed = false
+        AppLayoutManager.shared.updateForegroundApps()
+        WindowLayoutManager.shared.updateWindows()
         HapticManager.playHaptic(.medium)
     }
 }

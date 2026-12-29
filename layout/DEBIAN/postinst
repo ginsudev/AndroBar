@@ -1,0 +1,6 @@
+#!/bin/sh
+# The screenshot editor keeps running through a respring, so restart it to load AndroBarScreenshots.
+
+killall ScreenshotServicesService 2>/dev/null
+
+exit 0

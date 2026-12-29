@@ -1,0 +1,88 @@
+//
+//  AppLayoutHooks.swift
+//  AndroBar
+//
+
+import AndroBarC
+import CydiaSubstrate
+import Shook
+import UIKit
+
+/// Makes room for the bar in apps.
+@HookGroup
+final class AppLayoutHooks {
+
+    @ClassHook("SBDeviceApplicationSceneHandle", type: SBDeviceApplicationSceneHandle.self)
+    final class SBDeviceApplicationSceneHandle_Hook {
+
+        /// Called whenever an app opens, rotates or changes layout.
+        @Hook("_modifyApplicationSceneSettings:fromRequestContext:entity:")
+        func modifyApplicationSceneSettings(
+            _ settings: UIMutableApplicationSceneSettings,
+            fromRequestContext context: AnyObject?,
+            entity workspaceEntity: AnyObject?
+        ) {
+            orig.modifyApplicationSceneSettings(settings, fromRequestContext: context, entity: workspaceEntity)
+            AppLayoutManager.shared.layOut(settings, for: target)
+        }
+    }
+
+    @ClassHook("SBAppSwitcherSnapshotImageCache", type: NSObject.self)
+    final class SBAppSwitcherSnapshotImageCache_Hook {
+
+        @Hook("_loadSnapshotForRequest:withDisplayItem:inAppLayout:")
+        func loadSnapshot(for request: AnyObject?, withDisplayItem item: AnyObject?, inAppLayout layout: AnyObject?) {
+            AppLayoutManager.shared.isLoadingSwitcherSnapshot = true
+            defer { AppLayoutManager.shared.isLoadingSwitcherSnapshot = false }
+            orig.loadSnapshot(for: request, withDisplayItem: item, inAppLayout: layout)
+        }
+    }
+
+    @ClassHook("SBApplication", type: SBApplication.self)
+    final class SBApplication_Hook {
+
+        /// Finds a shortened app's screenshot for its card in the app switcher, which looks for full size ones.
+        ///
+        /// SpringBoard also calls this when opening apps, but crashes if it's given another size there.
+        @Hook("bestSnapshotWithImageName:sceneHandle:variantID:scale:referenceSize:requireExactSize:contentTypeMask:statusBarStateMask:launchingOrientation:contentOverridesContext:userInterfaceStyle:displayEdgeInfo:")
+        func bestSnapshot(
+            withImageName name: AnyObject?,
+            sceneHandle: AnyObject?,
+            variantID: AnyObject?,
+            scale: CGFloat,
+            referenceSize: CGSize,
+            requireExactSize: Bool,
+            contentTypeMask: UInt,
+            statusBarStateMask: UInt,
+            launchingOrientation: Int,
+            contentOverridesContext: AnyObject?,
+            userInterfaceStyle: Int,
+            displayEdgeInfo: AnyObject?
+        ) -> AnyObject? {
+            func snapshot(_ size: CGSize) -> AnyObject? {
+                orig.bestSnapshot(
+                    withImageName: name,
+                    sceneHandle: sceneHandle,
+                    variantID: variantID,
+                    scale: scale,
+                    referenceSize: size,
+                    requireExactSize: requireExactSize,
+                    contentTypeMask: contentTypeMask,
+                    statusBarStateMask: statusBarStateMask,
+                    launchingOrientation: launchingOrientation,
+                    contentOverridesContext: contentOverridesContext,
+                    userInterfaceStyle: userInterfaceStyle,
+                    displayEdgeInfo: displayEdgeInfo
+                )
+            }
+
+            // Launch images and older screenshots are still full size.
+            if AppLayoutManager.shared.isLoadingSwitcherSnapshot,
+               let size = AppLayoutManager.shared.snapshotSize(for: target, replacing: referenceSize),
+               let shortened = snapshot(size) {
+                return shortened
+            }
+            return snapshot(referenceSize)
+        }
+    }
+}
