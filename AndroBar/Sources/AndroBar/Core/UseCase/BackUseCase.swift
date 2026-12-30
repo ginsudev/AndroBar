@@ -4,10 +4,13 @@
 //
 
 import AndroBarC
+import GSCore
 import UIKit
 
-/// Goes back one step, like Android's back button.
+/// Goes back one step, in the style that the user picked. See `Settings.BackStyle`.
 struct BackUseCase {
+    private let style = PreferenceManager.shared.settings.behaviour.backStyle
+
     func callAsFunction() {
         let springBoard = UIApplication.shared as? SpringBoard
         let topDisplay = springBoard?._accessibilityTopDisplay()
@@ -18,7 +21,13 @@ struct BackUseCase {
         else { return }
 
         guard let application = FrontApplicationResolver.resolve() else {
-            closeHomeScreenOverlay()
+            if !closeHomeScreenOverlay(), style != .android {
+                openLastApplication()
+            }
+            return
+        }
+        guard style != .lastApp else {
+            leave(application)
             return
         }
         guard let processIdentifier = application.processState?.pid else { return }
@@ -26,9 +35,7 @@ struct BackUseCase {
         BackRequest.send(to: processIdentifier) { didUsePress in
             // The user may have left the app while it was replying.
             guard !didUsePress, FrontApplicationResolver.resolve() === application else { return }
-            if !returnToOpener(from: application) {
-                springBoard?._simulateHomeButtonPress(completion: nil)
-            }
+            leave(application)
         }
     }
 }
@@ -66,8 +73,9 @@ private extension BackUseCase {
     }
 
     /// Closes what's open on the Home Screen, such as a folder or Spotlight. Only call this when there's no app in front.
-    func closeHomeScreenOverlay() {
-        guard let controller = HomeScreenControllerResolver.resolve() else { return }
+    /// - Returns: Whether something was.
+    func closeHomeScreenOverlay() -> Bool {
+        guard let controller = HomeScreenControllerResolver.resolve() else { return false }
         let manager = controller.iconManager
 
         // With nothing open, this would go to the first page.
@@ -81,8 +89,26 @@ private extension BackUseCase {
                 || controller.isMainDisplayLibraryViewVisible()
                 || controller.isTodayOverlaySpotlightVisible()
                 || controller.isTodayOverlayPresented()
-        else { return }
+        else { return false }
         controller.handleHomeButtonTap()
+        return true
+    }
+
+    /// Goes to another app, or Home if there isn't one to go to.
+    func leave(_ application: SBApplication) {
+        let didOpenApplication = style == .android ? returnToOpener(from: application) : openLastApplication()
+        if !didOpenApplication {
+            (UIApplication.shared as? SpringBoard)?._simulateHomeButtonPress(completion: nil)
+        }
+    }
+
+    /// Opens the app that was used before this one, or the last one used when on the Home Screen.
+    /// - Returns: False if there isn't one, or it's no longer running.
+    @discardableResult
+    func openLastApplication() -> Bool {
+        guard let identifier = LastApplicationResolver.resolve()?.bundleIdentifier else { return false }
+        ApplicationService().open(app: .custom(identifier))
+        return true
     }
 
     /// Follows the link in the status bar, such as "◀ Safari", to whatever opened an app.

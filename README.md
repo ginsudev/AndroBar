@@ -10,7 +10,7 @@ Android's navigation bar for iOS 15 and later.
 
 ## Features
 
-- **Back, Home and app switcher buttons.** Back works like it does on Android: it closes the keyboard, goes back a screen, returns to the app that opened this one, then goes Home.
+- **Back, Home and app switcher buttons.** Back works like it does on Android: it closes the keyboard, goes back a screen, returns to the app that opened this one, then goes Home. It can switch to the last app you used instead, including from the Home Screen.
 - **Two quick action buttons** for music controls, the flashlight, Spotlight, opening an app and more.
 - **Themes and colours.** Pick a built-in theme or add your own, and set the bar's height and colours.
 - **Fits around your apps.** Apps, the Home Screen and the keyboard make room for the bar.

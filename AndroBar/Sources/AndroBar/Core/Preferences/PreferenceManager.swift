@@ -48,6 +48,7 @@ struct Settings {
         )
 
         behaviour = .init(
+            backStyle: BackStyle(rawValue: value("backStyle", 0)) ?? .android,
             disableGestures: value("disableGestures", true),
             hapticStyle: HapticStyle(rawValue: value("hapticFeedback", 1)) ?? .none,
             useRipple: value("useRipple", true),

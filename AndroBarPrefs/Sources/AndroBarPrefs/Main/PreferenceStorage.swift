@@ -33,6 +33,7 @@ final class PreferenceStorage: ObservableObject {
     @Published(key: "actionTwoColour", registry: registry) var actionTwoColour = "FFFFFF"
 
     // MARK: - Behaviour
+    @Published(key: "backStyle", registry: registry) var backStyle = 0
     @Published(key: "hapticFeedback", registry: registry) var hapticFeedback = 1
     @Published(key: "useRipple", registry: registry) var useRipple = true
     @Published(key: "disableGestures", registry: registry) var disableGestures = true

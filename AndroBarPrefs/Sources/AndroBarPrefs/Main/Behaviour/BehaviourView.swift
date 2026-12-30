@@ -13,6 +13,7 @@ struct BehaviourView: View {
     var body: some View {
         Form {
             buttonsSection
+            backSection
             if UIDevice.usesHomeGestures {
                 gesturesSection
             }
@@ -43,6 +44,21 @@ private extension BehaviourView {
             Text(Copy.buttons)
         } footer: {
             Text(Copy.buttonsDesc)
+        }
+    }
+
+    var backSection: some View {
+        Section {
+            Picker(Copy.style, selection: $preferenceStorage.backStyle) {
+                ForEach(BackStyle.allCases, id: \.rawValue) {
+                    Text($0.title)
+                        .tag($0.rawValue)
+                }
+            }
+        } header: {
+            Text(Copy.backButton)
+        } footer: {
+            Text((BackStyle(rawValue: preferenceStorage.backStyle) ?? .android).description)
         }
     }
 

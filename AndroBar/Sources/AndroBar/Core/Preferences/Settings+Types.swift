@@ -20,6 +20,7 @@ extension Settings {
     }
 
     struct Behaviour {
+        let backStyle: BackStyle
         /// Whether to turn off the swipes from the bottom edge that replace the Home button.
         let disableGestures: Bool
         let hapticStyle: HapticStyle
@@ -32,6 +33,16 @@ extension Settings {
         let actions: [BarItem: ButtonAction]
         let apps: [BarItem: String]
         let colours: [BarItem: UIColor]
+    }
+
+    /// How the back button behaves.
+    enum BackStyle: Int {
+        /// Goes back a step inside the app, then to the app that opened it, then Home.
+        case android = 0
+        /// Goes back a step inside the app, then to the last app used.
+        case hybrid = 1
+        /// Goes to the last app used, without going back inside apps.
+        case lastApp = 2
     }
 
     enum HapticStyle: Int {

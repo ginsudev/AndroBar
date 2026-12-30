@@ -15,12 +15,18 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface SBApplicationProcessState : NSObject
 @property (nonatomic, readonly) int pid;
+@property (nonatomic, readonly, getter=isRunning) BOOL running;
 @end
 
 @interface SBApplication : NSObject
 @property (nonatomic, readonly, nullable) NSString *bundleIdentifier;
 @property (nonatomic, readonly, nullable) SBApplicationProcessState *processState;
 @property (nonatomic, readonly, getter=isClassic) BOOL classic;
+@end
+
+@interface SBApplicationController : NSObject
++ (nullable instancetype)sharedInstance;
+- (nullable SBApplication *)applicationWithBundleIdentifier:(NSString *)identifier;
 @end
 
 @class SBSceneManager;

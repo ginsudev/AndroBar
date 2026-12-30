@@ -28,6 +28,14 @@
 "ACTION_BUTTONS" = "Action buttons";
 "BUTTON_ORDERING" = "Button ordering";
 "BUTTON_ORDERING_DESC" = "Drag to change the order of AndroBar's buttons.";
+"BACK_BUTTON" = "Back button";
+"STYLE" = "Style";
+"BACK_ANDROID" = "Android";
+"BACK_ANDROID_DESC" = "Goes back a step in the app, then to the app that opened it, then Home.";
+"BACK_HYBRID" = "Hybrid";
+"BACK_HYBRID_DESC" = "Goes back a step in the app, then to the last app you used. Also works from the Home Screen.";
+"BACK_LAST_APP" = "Last app";
+"BACK_LAST_APP_DESC" = "Switches to the last app you used, without going back inside apps. Also works from the Home Screen.";
 "GESTURES" = "Gestures";
 "DISABLE_GESTURES" = "Disable gestures";
 "DISABLE_GESTURES_DESC" = "Turn off the swipes up from the bottom edge that go Home and open the app switcher. They still work while AndroBar is hidden.";
