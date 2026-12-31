@@ -4,36 +4,97 @@
 //
 
 import AndroBarC
+import GSCore
 import UIKit
 
-/// Goes back one step, like Android's back button.
+/// Goes back one step, in the style that the user picked.
 struct BackUseCase {
     func callAsFunction() {
-        let springBoard = UIApplication.shared as? SpringBoard
-        let topDisplay = springBoard?._accessibilityTopDisplay()
+        switch PreferenceManager.shared.settings.behaviour.backStyle {
+        case .android: performAndroid()
+        case .hybrid: performHybrid()
+        case .lastApp: performLastApp()
+        }
+    }
+}
 
-        guard !(topDisplay is SBPowerDownViewController),
-              CoverSheetManagerResolver.resolve()?.hasBeenDismissedSinceKeybagLock() == true,
-              !closeFrontScreen()
-        else { return }
+// MARK: - Styles
+
+private extension BackUseCase {
+    /// Goes back a step inside the app, then to the app that opened it, then Home.
+    func performAndroid() {
+        guard canGoBack(), !closeFrontScreen() else { return }
 
         guard let application = FrontApplicationResolver.resolve() else {
             closeHomeScreenOverlay()
             return
         }
+        goBack(in: application) {
+            if !returnToOpener(from: application) {
+                goHome()
+            }
+        }
+    }
+
+    /// Goes back a step inside the app, then to the last app used, then Home.
+    func performHybrid() {
+        guard canGoBack(), !closeFrontScreen() else { return }
+
+        guard let application = FrontApplicationResolver.resolve() else {
+            if !closeHomeScreenOverlay() {
+                openLastApplication()
+            }
+            return
+        }
+        goBack(in: application) {
+            if !openLastApplication() {
+                goHome()
+            }
+        }
+    }
+
+    /// Goes to the last app used, then Home, without going back inside apps.
+    func performLastApp() {
+        guard canGoBack(), !closeFrontScreen() else { return }
+
+        guard FrontApplicationResolver.resolve() != nil else {
+            if !closeHomeScreenOverlay() {
+                openLastApplication()
+            }
+            return
+        }
+        if !openLastApplication() {
+            goHome()
+        }
+    }
+}
+
+// MARK: - Steps
+
+private extension BackUseCase {
+    /// False while the power off screen is showing, or before the device is first unlocked.
+    func canGoBack() -> Bool {
+        let topDisplay = (UIApplication.shared as? SpringBoard)?._accessibilityTopDisplay()
+        return !(topDisplay is SBPowerDownViewController)
+            && CoverSheetManagerResolver.resolve()?.hasBeenDismissedSinceKeybagLock() == true
+    }
+
+    /// Asks an app to go back a step.
+    /// - Parameter nothingToClose: Called if the app had nothing to go back from, and is still in front.
+    func goBack(in application: SBApplication, nothingToClose: @escaping () -> Void) {
         guard let processIdentifier = application.processState?.pid else { return }
 
         BackRequest.send(to: processIdentifier) { didUsePress in
             // The user may have left the app while it was replying.
             guard !didUsePress, FrontApplicationResolver.resolve() === application else { return }
-            if !returnToOpener(from: application) {
-                springBoard?._simulateHomeButtonPress(completion: nil)
-            }
+            nothingToClose()
         }
     }
-}
 
-private extension BackUseCase {
+    func goHome() {
+        (UIApplication.shared as? SpringBoard)?._simulateHomeButtonPress(completion: nil)
+    }
+
     /// Closes what's covering the app or Home Screen, such as Control Centre or the app switcher.
     ///
     /// These are the checks that iOS makes when Home is pressed, from
@@ -66,8 +127,10 @@ private extension BackUseCase {
     }
 
     /// Closes what's open on the Home Screen, such as a folder or Spotlight. Only call this when there's no app in front.
-    func closeHomeScreenOverlay() {
-        guard let controller = HomeScreenControllerResolver.resolve() else { return }
+    /// - Returns: Whether something was.
+    @discardableResult
+    func closeHomeScreenOverlay() -> Bool {
+        guard let controller = HomeScreenControllerResolver.resolve() else { return false }
         let manager = controller.iconManager
 
         // With nothing open, this would go to the first page.
@@ -81,8 +144,18 @@ private extension BackUseCase {
                 || controller.isMainDisplayLibraryViewVisible()
                 || controller.isTodayOverlaySpotlightVisible()
                 || controller.isTodayOverlayPresented()
-        else { return }
+        else { return false }
         controller.handleHomeButtonTap()
+        return true
+    }
+
+    /// Opens the app that was used before this one, or the last one used when on the Home Screen.
+    /// - Returns: False if there isn't one, or it's no longer running.
+    @discardableResult
+    func openLastApplication() -> Bool {
+        guard let identifier = LastApplicationResolver.resolve()?.bundleIdentifier else { return false }
+        ApplicationService().open(app: .custom(identifier))
+        return true
     }
 
     /// Follows the link in the status bar, such as "◀ Safari", to whatever opened an app.

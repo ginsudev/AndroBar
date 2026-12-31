@@ -24,7 +24,9 @@ final class LifecycleHooks {
         @Hook("frontDisplayDidChange:")
         func frontDisplayDidChange(_ display: AnyObject?) {
             orig.frontDisplayDidChange(display)
-            BarManager.shared.frontApplicationDidChange(display as? SBApplication)
+            let application = display as? SBApplication
+            AppHistoryManager.shared.frontApplicationDidChange(application)
+            BarManager.shared.frontApplicationDidChange(application)
         }
     }
 }

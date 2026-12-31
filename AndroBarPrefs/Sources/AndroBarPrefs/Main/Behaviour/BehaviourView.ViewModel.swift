@@ -6,6 +6,29 @@
 import Foundation
 
 extension BehaviourView {
+    /// Raw values match `Settings.BackStyle` in the tweak.
+    enum BackStyle: Int, CaseIterable {
+        case android = 0
+        case hybrid = 1
+        case lastApp = 2
+
+        var title: String {
+            switch self {
+            case .android: return Copy.backAndroid
+            case .hybrid: return Copy.backHybrid
+            case .lastApp: return Copy.backLastApp
+            }
+        }
+
+        var description: String {
+            switch self {
+            case .android: return Copy.backAndroidDesc
+            case .hybrid: return Copy.backHybridDesc
+            case .lastApp: return Copy.backLastAppDesc
+            }
+        }
+    }
+
     enum HapticStyle: Int, CaseIterable {
         case none = 1
         case light = 2
