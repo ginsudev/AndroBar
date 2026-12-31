@@ -3,7 +3,7 @@ export TARGET = iphone:clang:26.5:15.0
 
 ROOTLESS ?= 0
 INSTALL_TARGET_PROCESSES = SpringBoard ScreenshotServicesService
-export PACKAGE_VERSION = 4.0.1
+export PACKAGE_VERSION = 4.1.0
 
 ifeq ($(ROOTLESS),1)
 	export THEOS_PACKAGE_SCHEME = rootless

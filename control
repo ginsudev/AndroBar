@@ -1,6 +1,6 @@
 Package: com.ginsu.androbar
 Name: AndroBar
-Version: 4.0.1
+Version: 4.1.0
 Architecture: iphoneos-arm
 Description: Bring Android's navigation bar to iOS!
 Maintainer: Ginsu
