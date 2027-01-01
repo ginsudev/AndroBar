@@ -103,7 +103,7 @@ private extension BackUseCase {
     /// - Returns: Whether something was, so nothing underneath should go back.
     func closeFrontScreen() -> Bool {
         if isAssistantVisible() {
-            SBAssistantController.sharedInstance()?.dismissAssistantViewInEverySceneIfNecessary()
+            dismissAssistant()
             return true
         }
         if ControlCentreControllerResolver.resolve()?.handleMenuButtonTap() == true {
@@ -141,7 +141,7 @@ private extension BackUseCase {
                 || manager.isEditing()
                 || manager.isShowingPullDownSearchOrTransitioningToVisible()
                 || manager.isShowingLeadingCustomView()
-                || controller.isMainDisplayLibraryViewVisible()
+                || isAppLibraryVisible(in: controller)
                 || controller.isTodayOverlaySpotlightVisible()
                 || controller.isTodayOverlayPresented()
         else { return false }
@@ -173,6 +173,28 @@ private extension BackUseCase {
               provider._hasPrimaryBreadcrumb?() ?? provider.hasBreadcrumb?() ?? false
         else { return false }
         return provider.activateBreadcrumbIfPossible?() != nil
+    }
+
+    /// Whether the App Library, the page after the last Home Screen page, is open.
+    func isAppLibraryVisible(in controller: SBHomeScreenControlling) -> Bool {
+        if let isVisible = controller.isMainDisplayLibraryViewVisible?() {
+            return isVisible
+        }
+        let manager = controller.iconManager
+        // iOS 15 only has this one.
+        return manager.responds(to: #selector(SBHIconManager.isLibraryViewControllerVisible))
+            && manager.isLibraryViewControllerVisible()
+    }
+
+    /// Closes Siri.
+    func dismissAssistant() {
+        guard let controller = SBAssistantController.sharedInstance() else { return }
+
+        if controller.responds(to: #selector(SBAssistantController.dismissAssistantViewInEverySceneIfNecessary)) {
+            controller.dismissAssistantViewInEverySceneIfNecessary()
+        } else {
+            controller.dismissAssistantViewIfNecessary()
+        }
     }
 
     /// Whether Siri is on screen.

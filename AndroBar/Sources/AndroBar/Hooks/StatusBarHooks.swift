@@ -18,6 +18,7 @@ final class StatusBarHooks {
         @Hook("layoutSubviews")
         func layoutSubviews() {
             orig.layoutSubviews()
+            guard UIDevice.current.userInterfaceIdiom == .pad else { return }
             let screen = UIScreen.main.bounds
             guard screen.width > screen.height else { return }
             target.frame.size.width = screen.width - PreferenceManager.shared.settings.appearance.barHeight

@@ -12,6 +12,8 @@ import UIKit
 @objcMembers
 public final class AndroBarTweak: NSObject {
 
+    /// Runs while the tweak is still being loaded. Don't use UIKit here, such as `UIDevice.current`: on iOS 15 it can
+    /// deadlock SpringBoard, which leaves a black screen.
     public static func setup() {
         PreferenceManager.shared.loadSettings()
         guard PreferenceManager.shared.settings.isEnabled else { return }
@@ -29,10 +31,7 @@ public final class AndroBarTweak: NSObject {
         HomeBarHooks.activate()
         GestureHooks.activate()
         SwitcherHooks.activate()
-
-        if UIDevice.current.userInterfaceIdiom == .pad {
-            StatusBarHooks.activate()
-        }
+        StatusBarHooks.activate()
     }
 
     // MARK: Used by the Control Center toggle
