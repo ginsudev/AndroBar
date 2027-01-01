@@ -22,13 +22,15 @@ final class AppLayoutHooks {
             orig.loadSnapshot(for: request, withDisplayItem: item, inAppLayout: layout)
         }
     }
+}
+
+/// Finds a shortened app's screenshot for its card in the app switcher, which looks for full size ones.
+@HookGroup
+final class AppSnapshotHooks {
 
     @ClassHook("SBApplication", type: SBApplication.self)
     final class SBApplication_Hook {
 
-        /// Finds a shortened app's screenshot for its card in the app switcher, which looks for full size ones.
-        ///
-        /// SpringBoard also calls this when opening apps, but crashes if it's given another size there.
         @Hook("bestSnapshotWithImageName:sceneHandle:variantID:scale:referenceSize:requireExactSize:contentTypeMask:statusBarStateMask:launchingOrientation:contentOverridesContext:userInterfaceStyle:displayEdgeInfo:")
         func bestSnapshot(
             withImageName name: AnyObject?,
@@ -44,7 +46,7 @@ final class AppLayoutHooks {
             userInterfaceStyle: Int,
             displayEdgeInfo: AnyObject?
         ) -> AnyObject? {
-            func snapshot(_ size: CGSize) -> AnyObject? {
+            AppLayoutManager.shared.snapshot(for: target, size: referenceSize) { size in
                 orig.bestSnapshot(
                     withImageName: name,
                     sceneHandle: sceneHandle,
@@ -60,14 +62,46 @@ final class AppLayoutHooks {
                     displayEdgeInfo: displayEdgeInfo
                 )
             }
+        }
+    }
+}
 
-            // Launch images and older screenshots are still full size.
-            if AppLayoutManager.shared.isLoadingSwitcherSnapshot,
-               let size = AppLayoutManager.shared.snapshotSize(for: target, replacing: referenceSize),
-               let shortened = snapshot(size) {
-                return shortened
+/// Does the same on iOS 15, where the method has another name and always needs an exact size.
+@HookGroup
+final class AppSnapshotHooks15 {
+
+    @ClassHook("SBApplication", type: SBApplication.self)
+    final class SBApplication_Hook {
+
+        @Hook("bestSnapshotWithImageName:sceneHandle:variantID:scale:size:contentTypeMask:statusBarStateMask:launchingOrientation:contentOverridesContext:userInterfaceStyle:displayEdgeInfo:")
+        func bestSnapshot(
+            withImageName name: AnyObject?,
+            sceneHandle: AnyObject?,
+            variantID: AnyObject?,
+            scale: CGFloat,
+            size: CGSize,
+            contentTypeMask: UInt,
+            statusBarStateMask: UInt,
+            launchingOrientation: Int,
+            contentOverridesContext: AnyObject?,
+            userInterfaceStyle: Int,
+            displayEdgeInfo: AnyObject?
+        ) -> AnyObject? {
+            AppLayoutManager.shared.snapshot(for: target, size: size) { size in
+                orig.bestSnapshot(
+                    withImageName: name,
+                    sceneHandle: sceneHandle,
+                    variantID: variantID,
+                    scale: scale,
+                    size: size,
+                    contentTypeMask: contentTypeMask,
+                    statusBarStateMask: statusBarStateMask,
+                    launchingOrientation: launchingOrientation,
+                    contentOverridesContext: contentOverridesContext,
+                    userInterfaceStyle: userInterfaceStyle,
+                    displayEdgeInfo: displayEdgeInfo
+                )
             }
-            return snapshot(referenceSize)
         }
     }
 }

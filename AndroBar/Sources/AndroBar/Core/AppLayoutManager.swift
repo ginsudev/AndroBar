@@ -61,6 +61,20 @@ final class AppLayoutManager {
         }
     }
 
+    /// Finds an app's screenshot, trying the shortened size first if it's for the app switcher.
+    ///
+    /// SpringBoard also looks for screenshots when opening apps, but crashes if it's given another size there.
+    /// - Parameter find: Looks for a screenshot of a size.
+    func snapshot(for application: SBApplication, size: CGSize, find: (CGSize) -> AnyObject?) -> AnyObject? {
+        // Launch images and older screenshots are still full size.
+        if isLoadingSwitcherSnapshot,
+           let shortenedSize = snapshotSize(for: application, replacing: size),
+           let shortened = find(shortenedSize) {
+            return shortened
+        }
+        return find(size)
+    }
+
     /// Resizes the apps on screen after the bar is hidden or shown. Others are resized when they next open.
     func updateForegroundApps() {
         for case let handle as SBDeviceApplicationSceneHandle in stockGeometry.keyEnumerator().allObjects {

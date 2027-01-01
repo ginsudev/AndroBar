@@ -22,6 +22,11 @@ public final class AndroBarTweak: NSObject {
         FloatingDockHooks.activate()
         WindowLayoutHooks.activate()
         AppLayoutHooks.activate()
+        if #available(iOS 16.0, *) {
+            AppSnapshotHooks.activate()
+        } else {
+            AppSnapshotHooks15.activate()
+        }
         if #available(iOS 27.0, *) {
             AppSceneHooks27.activate()
             SpotlightKeyboardHooks.activate()
