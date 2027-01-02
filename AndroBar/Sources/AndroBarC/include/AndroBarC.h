@@ -97,8 +97,6 @@ AB_WEAK_CLASS @interface SBSceneManagerCoordinator : NSObject
 - (BOOL)isShowingPullDownSearchOrTransitioningToVisible;
 /// The Today View page, on iPhone.
 - (BOOL)isShowingLeadingCustomView;
-/// The App Library, as the last Home Screen page or opened from the iPad Dock.
-- (BOOL)isLibraryViewControllerVisible; // iOS 15
 @end
 
 /// The Home Screen. iOS 18 added `SBHomeScreenController`, and iOS 26 removed these from `SBIconController`.
@@ -111,11 +109,13 @@ AB_WEAK_CLASS @interface SBSceneManagerCoordinator : NSObject
 - (BOOL)isTodayOverlaySpotlightVisible;
 - (void)handleHomeButtonTap;
 @optional
+- (BOOL)isLibraryOverlayPresented; // iOS 15
 - (BOOL)isMainDisplayLibraryViewVisible; // iOS 16+
 @end
 
 @interface SBIconController : NSObject <SBHomeScreenControlling>
 + (nullable instancetype)sharedInstance; // Gone by iOS 26
+- (BOOL)presentLibraryAnimated:(BOOL)animated completion:(nullable void (^)(NSError *_Nullable error))completion NS_SWIFT_DISABLE_ASYNC; // iOS 15
 @end
 
 @interface SBControlCenterController : UIViewController

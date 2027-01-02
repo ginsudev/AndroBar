@@ -17,6 +17,11 @@ struct OpenAppLibraryUseCase {
     }
 
     private func open() {
-        AXPISystemActionHelper.sharedInstance()?.toggleAppLibrary()
+        if #available(iOS 16.0, *) {
+            AXPISystemActionHelper.sharedInstance()?.toggleAppLibrary()
+        } else {
+            // The toggle only opens it from the iPad Dock on iOS 15, so it does nothing on iPhone.
+            SBIconController.sharedInstance()?.presentLibrary(animated: true, completion: nil)
+        }
     }
 }

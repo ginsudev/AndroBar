@@ -177,13 +177,10 @@ private extension BackUseCase {
 
     /// Whether the App Library, the page after the last Home Screen page, is open.
     func isAppLibraryVisible(in controller: SBHomeScreenControlling) -> Bool {
-        if let isVisible = controller.isMainDisplayLibraryViewVisible?() {
-            return isVisible
+        if #available(iOS 16.0, *) {
+            return controller.isMainDisplayLibraryViewVisible?() ?? false
         }
-        let manager = controller.iconManager
-        // iOS 15 only has this one.
-        return manager.responds(to: #selector(SBHIconManager.isLibraryViewControllerVisible))
-            && manager.isLibraryViewControllerVisible()
+        return controller.isLibraryOverlayPresented?() ?? false
     }
 
     /// Closes Siri.
