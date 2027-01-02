@@ -35,6 +35,22 @@ final class WindowLayoutHooks {
             WindowLayoutManager.shared.update(target)
         }
     }
+
+    /// The blurred Home Screen behind the app switcher.
+    @ClassHook("SBHomeScreenBackdropView", type: UIView.self)
+    final class SBHomeScreenBackdropView_Hook {
+
+        /// The blur is swapped for a picture of the whole screen, which would be squashed to fit the shortened window.
+        /// That showed the unblurred part from behind the bar.
+        @Hook("initWithFrame:materialRecipe:scaleAdjustment:")
+        func initialise(_ frame: CGRect, materialRecipe: Int, scaleAdjustment: AnyObject?) -> AnyObject? {
+            let view = orig.initialise(frame, materialRecipe: materialRecipe, scaleAdjustment: scaleAdjustment)
+            for case let imageView as UIImageView in (view as? UIView)?.subviews ?? [] {
+                imageView.contentMode = .top
+            }
+            return view
+        }
+    }
 }
 
 /// Puts the keyboard in the right place in Spotlight on iOS 27, where it comes from another process.
